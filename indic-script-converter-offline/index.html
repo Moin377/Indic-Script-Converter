@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Offline script converter for Hindi (Devanagari), Gujarati and Urdu. Runs entirely in your browser — no server, no uploads.">
+  <title>Indic Script Converter — Hindi · Gujarati · Urdu (Offline)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Indic Script Converter</h1>
+      <p class="subtitle">
+        Hindi (Devanagari) · <strong>Gujarati</strong> · Urdu (Perso-Arabic)
+      </p>
+      <p class="offline-badge" role="note">
+        🔒 100% offline — download this folder and open <code>index.html</code>.
+        Your text never leaves your device.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card converter-card" aria-labelledby="converter-heading">
+      <h2 id="converter-heading" class="visually-hidden">Script converter</h2>
+
+      <div class="controls">
+        <div class="field">
+          <label for="from-lang">From</label>
+          <select id="from-lang">
+            <option value="hi-IN" selected>Hindi — हिन्दी (Devanagari)</option>
+            <option value="gu-IN">Gujarati — ગુજરાતી</option>
+            <option value="ur-PK">Urdu — اردو (Perso-Arabic)</option>
+          </select>
+        </div>
+
+        <button type="button" id="swap-btn" class="swap-btn" title="Swap languages" aria-label="Swap languages">
+          ⇆
+        </button>
+
+        <div class="field">
+          <label for="to-lang">To</label>
+          <select id="to-lang">
+            <option value="hi-IN">Hindi — हिन्दी (Devanagari)</option>
+            <option value="gu-IN" selected>Gujarati — ગુજરાતી</option>
+            <option value="ur-PK">Urdu — اردو (Perso-Arabic)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="text-panels">
+        <div class="field">
+          <label for="input-text">Input</label>
+          <textarea id="input-text" rows="7" spellcheck="false"
+                    placeholder="Type or paste text here…"></textarea>
+        </div>
+        <div class="field">
+          <label for="output-text">Output</label>
+          <textarea id="output-text" rows="7" spellcheck="false" readonly
+                    placeholder="Converted text appears here…"></textarea>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <div class="actions">
+        <button type="button" id="sample-btn">Load sample</button>
+        <button type="button" id="copy-btn">Copy output</button>
+        <button type="button" id="download-btn">Download .txt</button>
+        <button type="button" id="clear-btn" class="danger">Clear</button>
+      </div>
+
+      <p class="hint">
+        Conversion is live as you type. Gujarati uses the same character
+        mapping as Hindi — see the mapping tables below.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="mapping-heading">
+      <h2 id="mapping-heading">Character mapping</h2>
+      <p>
+        One shared mapping table drives every conversion: the Arabic column
+        maps to Hindi (Devanagari), and the Gujarati column is the same
+        Hindi letters rewritten in the Gujarati script (the two scripts
+        mirror each other code point for code point).
+      </p>
+
+      <h3>Consonants</h3>
+      <div class="table-wrap">
+        <table id="consonant-table">
+          <thead>
+            <tr>
+              <th scope="col">Urdu (Perso-Arabic)</th>
+              <th scope="col">Roman</th>
+              <th scope="col">Hindi (Devanagari)</th>
+              <th scope="col">Gujarati</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3>Initial vowels, vowels &amp; numerals</h3>
+      <div class="table-wrap">
+        <table id="vowel-table">
+          <thead>
+            <tr>
+              <th scope="col">Kind</th>
+              <th scope="col">Urdu (Perso-Arabic)</th>
+              <th scope="col">Hindi (Devanagari)</th>
+              <th scope="col">Gujarati</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">Notes</h2>
+      <ul>
+        <li>Rule-based conversion (same rules as the Python library): fast
+          and fully offline, but short vowels are dropped when writing Urdu,
+          so Urdu → Hindi/Gujarati can be approximate.</li>
+        <li>All six directions work: Hindi ↔ Gujarati, Hindi ↔ Urdu and
+          Gujarati ↔ Urdu.</li>
+        <li>No fonts, frameworks or network calls are loaded — the page works
+          straight from <code>file://</code> on any device.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Indic Script Converter · Hindi · Gujarati · Urdu · Works offline.
+        Source mapping tables: <code>js/mapping.js</code>
+        (generated by <code>scripts/generate_mapping.py</code>).
+      </p>
+    </div>
+  </footer>
+
+  <noscript>
+    <p style="text-align:center;padding:1rem">
+      This converter needs JavaScript enabled. It runs entirely on your
+      device — no data is sent anywhere.
+    </p>
+  </noscript>
+
+  <!-- Classic scripts (no modules, no fetch) so the page works from file:// -->
+  <script src="js/mapping.js"></script>
+  <script src="js/converter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

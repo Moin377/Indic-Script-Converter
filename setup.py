@@ -23,7 +23,7 @@ exec(open('indo_arabic_transliteration/__version.py').read(), about)
 setup(
     name="indo-arabic-transliteration",
     version=about["__version__"],
-    description="Script Conversion for Indo-Pakistani languages",
+    description="Script Conversion for Hindi, Gujarati and Urdu languages",
     long_description=README,
     long_description_content_type="text/markdown",
     url="https://github.com/GokulNC/Indic-PersoArabic-Script-Converter",

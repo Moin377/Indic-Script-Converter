@@ -1,11 +1,11 @@
 from indictrans import Transliterator
 
 MODELS = {
-    # Hindustani languages
+    # Hindi (Devanagari) <-> Urdu
     ('hi-IN', 'ur-PK'): Transliterator(source='hin', target='urd', build_lookup=True, rb=False),
     ('ur-PK', 'hi-IN'): Transliterator(source='urd', target='hin', build_lookup=True, rb=False),
 
-    # 🌟 Gujarati ↔ Urdu
+    # Gujarati <-> Urdu
     ('gu-IN', 'ur-PK'): Transliterator(source='guj', target='urd', build_lookup=True, rb=False),
     ('ur-PK', 'gu-IN'): Transliterator(source='urd', target='guj', build_lookup=True, rb=False),
 }
@@ -16,7 +16,7 @@ def ml_transliterate(text: str, from_script: str, to_script: str) -> str:
 
     Args:
         text (str): Text to be converted
-        from_script (str): Source script (e.g., 'gu-IN', 'ur-PK')
+        from_script (str): Source script (e.g., 'hi-IN', 'gu-IN', 'ur-PK')
         to_script (str): Target script (e.g., 'ur-PK', 'gu-IN')
 
     Returns:
