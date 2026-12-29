@@ -4,21 +4,39 @@
 
 A python library to convert from Indian scripts to Pakistani scripts and vice-versa.
 
+**Supported languages: Hindi, Gujarati and Urdu.** (Punjabi and Sindhi
+support was removed; Gujarati was added — Gujarati uses the same character
+mapping as Hindi, see below.)
+
 ### Currently supported methods
 
 1. Rule-based conversion
-  - Faster, but does not support short vowels
-  - Will not be accurate, especially for Arabic-to-Indic
+   - Faster, but does not support short vowels
+   - Will not be accurate, especially for Arabic-to-Indic
 
 2. [Sangam Project's online transliteration](http://sangam.learnpunjabi.org/) API
-  - Uses an online endpoint for the conversion
-  - Produces much better results, but much slower
+   - Uses an online endpoint for the conversion
+   - Produces much better results, but much slower
+   - Only offers Hindi <-> Urdu (there is no Gujarati endpoint)
+
+## Offline web app (HTML/CSS/JS)
+
+A standalone, dependency-free web version lives in
+[`indic-script-converter-offline/`](indic-script-converter-offline/README.md).
+Just open `indic-script-converter-offline/index.html` in a browser — no
+server, no build step, no network calls. That folder is self-contained and
+can be pushed as its own separate GitHub repository (instructions in its
+README). It offers the same conversions as this library:
+
+- Hindi (Devanagari) <-> Urdu
+- Gujarati <-> Urdu
+- Hindi <-> Gujarati
 
 ## Usage
 
 ### Installation
 
-Pre-requisites:  
+Pre-requisites:
 - Use Python 3.7+
 - `pip install git+https://github.com/GokulNC/indic_nlp_library`
 
@@ -51,18 +69,18 @@ We use the standard [BCP 47 language tags](https://github.com/libyal/libfwnt/wik
 |Hindi|Devanagari|hi-IN|
 |Urdu|Perso-Arabic|ur-PK|
 
-Example:  
+Example:
 ```py
-# Rule-based
-script_convert("हैदराबाद‎", 'hi-IN', 'ur-PK') # حیدرآباد
-script_convert("حيدرآباد‎", 'ur-PK', 'hi-IN') # हीदराबाद‎
+# Rule-based (actual rule-based output)
+script_convert("हैदराबाद", 'hi-IN', 'ur-PK') # ہیدراباد
+script_convert("کتاب", 'ur-PK', 'hi-IN') # कताब (short vowels are not written in Urdu, so किताब cannot be recovered)
 
 # Online-API
 online_transliterate("حيدرآباد‎", 'ur-PK', 'hi-IN') # हैदराबाद‎
 online_transliterate("हैदराबाद‎", 'hi-IN', 'ur-PK') # حیدرآباد‎
 ```
 
-Notes & Resources:  
+Notes & Resources:
 - Both the nations share a common national language ([Hindustani](https://en.wikipedia.org/wiki/Hindustani_language)) but written in different scripts and also registered as different languages.
 - Official Tools
   - [Software by Pakistani Center for Language Engineering](https://www.cle.org.pk/software/langproc/h2utransliterator.html)
@@ -71,53 +89,28 @@ Notes & Resources:
   - Note: This same rule-based function can be used for [Saraiki](https://en.wikipedia.org/wiki/Saraiki_alphabet#Arabic_script) and [Shina](https://en.wikipedia.org/wiki/Shina_language#Writing) languages also
     - TODO: Shina characters [here](https://omniglot.com/writing/shina.htm) seems to be bit different. So use with caution
 
-### Panjabi
+### Gujarati
 
 |Language|Script|Code|
 |--------|------|----|
-|East Punjabi|Gur'Mukhi|pa-IN|
-|West Punjabi|ShahMukhi|pa-PK|
+|Gujarati|Gujarati|gu-IN|
+|Urdu|Perso-Arabic|ur-PK|
 
-Example:  
+Gujarati character mapping is **the same as the Hindi character mapping**:
+the Gujarati script mirrors Devanagari code point for code point (letters,
+vowel signs, virama, nukta and digits, Unicode offset +0x180). Gujarati
+text is therefore converted to Devanagari, run through the Hindi <-> Urdu
+rules, and converted back — no separate Gujarati consonant table is needed.
+
+Example:
 ```py
-# Rule-based
-script_convert("ਸਿੰਘ", 'pa-IN', 'pa-PK') # سںگھ
-script_convert("سںگھ", 'pa-PK', 'pa-IN') # ਸਂਘ
-
-# Online-API
-online_transliterate("سنگھ", 'pa-PK', 'pa-IN') # ਸਿੰਘ
-online_transliterate("ਸਿੰਘ", 'pa-IN', 'pa-PK') # سِنگھ
+# Rule-based (actual rule-based output)
+script_convert("ગુજરાત", 'gu-IN', 'ur-PK') # گجرات
+script_convert("ગુજરાત", 'gu-IN', 'ur-PK') == script_convert("गुजरात", 'hi-IN', 'ur-PK') # True: same mapping
+script_convert("گجرات", 'ur-PK', 'gu-IN') # ગજરાત
+script_convert("नमस्ते दुनिया", 'hi-IN', 'gu-IN') # નમસ્તે દુનિયા
+script_convert("નમસ્તે દુનિયા", 'gu-IN', 'hi-IN') # नमस्ते दुनिया
 ```
-
-Notes & Resources:  
-- You can also use these JavaScript libraries:
-  - [Anvaad-JS by KhalisFoundation](https://khalisfoundation.github.io/anvaad-js/)
-  - [Gurmukhi-Utils by ShabadOS](https://github.com/shabados/gurmukhi-utils#toshahmukhitext--string) ([Demo](https://unicode.sarabveer.me/))
-- [Gurmukhi to Shahmukhi mapping](https://en.wikipedia.org/wiki/Shahmukhi_alphabet#Alphabet)
-
-### Sindhi
-
-|Language|Script|Code|
-|--------|------|----|
-|Indian Sindhi|Devanagari|sd-IN|
-|Pakistani Sindhi|Perso-Arabic|sd-PK|
-
-Example:  
-```py
-# Rule-based
-script_convert("हैदराबाद‎", 'sd-IN', 'sd-PK') # حیدرآباد
-script_convert("حيدرآباد‎", 'sd-PK', 'sd-IN') # हीदराबाद‎
-
-# Online-API
-online_transliterate("حيدرآباد‎", 'sd-PK', 'sd-IN') # हैदराबाद‎
-online_transliterate("हैदराबाद‎", 'sd-IN', 'sd-PK') # حیدرآباد‎
-```
-
-Notes & Resources:  
-- Before Devanagari standardization, Sindhi was written in Landa scripts like Khojki, Khudawadi, Multani, Gurmukhi, etc. depending upon the region.
-  - To convert from Devanagari to the above legacy scripts, use [AksharaMukha](http://aksharamukha.appspot.com/converter)'s python library.
-- You can also use this [JavaScript library](https://github.com/fahadmaqsood/sindhi-transliterator) or [online converter](http://roman.sindhila.edu.pk/).
-- [Sindhi-PersoArabic to Devanagari mapping](https://en.wikipedia.org/wiki/Sindhi_transliteration)
 
 ---
 
@@ -127,9 +120,9 @@ Notes & Resources:
 
 - Uses [LibIndicTrans library](https://github.com/libindic/indic-trans) for models
   - Install it by `pip install git+https://github.com/libindic/indic-trans`
-- Currently supports only Hindi-Urdu languages
+- Currently supports Hindi-Urdu and Gujarati-Urdu languages
 
-API:  
+API:
 ```py
 from indo_arabic_transliteration.ml_based import ml_transliterate
 # Same interface as script_convert()
@@ -138,16 +131,23 @@ from indo_arabic_transliteration.ml_based import ml_transliterate
 ### Indic-to-Arabic with Diacritics
 
 - Indic scripts are mostly phonetic. Use this to retain diacritics in PersoArabic
-  - Currently only supports Hindustani (Hindi to Urdu) and Punjabi (Gurmukhi to Shahmukhi)
+  - Currently only supports Hindustani (Hindi to Urdu) and Gujarati to Urdu
   - Uses [AksharaMukhi library](https://github.com/virtualvinodh/aksharamukha)
 
-API:  
+API:
 ```py
 from indo_arabic_transliteration.lossless_converter import convert_with_diacritics
 # Same interface as script_convert()
 ```
 
 ---
+
+## Tests
+
+```bash
+python3 -m unittest tests.test_gujarati   # Python library
+node indic-script-converter-offline/tests/converter.test.js   # offline web app
+```
 
 ## Support
 

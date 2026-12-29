@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from .str_mapper import StringTranslator
 
 # -----------------------------
@@ -119,67 +120,89 @@ devanagari_nuqta_consonants_simplifier = StringTranslator(DEVANAGARI_NUQTA_CONSO
                                                          support_back_translation=False)
 
 # -----------------------------
-# New: Devanagari to Gujarati Mapping
+# Devanagari <-> Gujarati script mapping
 # -----------------------------
+#
+# Gujarati uses the *same* character mapping as Hindi: every Hindi
+# (Devanagari) letter, vowel sign, virama, nukta and digit has a Gujarati
+# counterpart at the same position in its Unicode block
+# (Devanagari U+0900-U+097F  ->  Gujarati U+0A80-U+0AFF, offset +0x180).
+# The table below is built from the Unicode character names, so it covers
+# exactly the code points that exist in *both* scripts (82 single-character
+# pairs) plus the two CANDRA vowels whose names differ. Code points with no
+# counterpart in the other script (e.g. the danda "।", which Gujarati text
+# also writes as U+0964) are left untouched by the translators.
+#
+# Because Gujarati shares the Hindi mapping, Gujarati <-> Urdu conversion
+# reuses the Hindustani (Hindi <-> Urdu) transliterator via Devanagari as a
+# pivot -- see gujarati.py. No separate Gujarati consonant table is needed.
 
-DEVANAGARI_TO_GUJARATI_MAP = {
-    # Vowels
-    'अ': 'અ', 'आ': 'આ', 'इ': 'ઇ', 'ई': 'ઈ', 'उ': 'ઉ', 'ऊ': 'ઊ',
-    'ऋ': 'ઋ', 'ए': 'એ', 'ऐ': 'ઐ', 'ओ': 'ઓ', 'औ': 'ઔ',
+def _build_devanagari_to_gujarati_map():
+    mapping = {}
+    for codepoint in range(0x0900, 0x0980):
+        devanagari_char = chr(codepoint)
+        try:
+            devanagari_name = unicodedata.name(devanagari_char)
+        except ValueError:
+            continue
+        if not devanagari_name.startswith('DEVANAGARI '):
+            continue
+        gujarati_char = chr(codepoint + 0x180)
+        try:
+            gujarati_name = unicodedata.name(gujarati_char)
+        except ValueError:
+            continue
+        if not gujarati_name.startswith('GUJARATI '):
+            continue
+        # ऍ/ઍ and ऑ/ઑ are named "... LETTER CANDRA ..." in Devanagari but
+        # "... VOWEL CANDRA ..." in Gujarati; they still pair up at +0x180.
+        if codepoint not in (0x090D, 0x0911) \
+                and devanagari_name[len('DEVANAGARI'):] != gujarati_name[len('GUJARATI'):]:
+            continue
+        mapping[devanagari_char] = gujarati_char
 
-    # Diacritic vowels
-    'ा': 'ા', 'ि': 'િ', 'ी': 'ી', 'ु': 'ુ', 'ू': 'ૂ', 'ृ': 'ૃ',
-    'ॄ': 'ૄ', 'े': 'ે', 'ै': 'ૈ', 'ो': 'ો', 'ौ': 'ૌ',
+    # Common conjuncts (also produced character-by-character, listed here so
+    # the longest-match translator prefers the explicit ligature forms).
+    mapping.update({
+        'क्ष': 'ક્ષ', 'त्र': 'ત્ર', 'ज्ञ': 'જ્ઞ', 'श्र': 'શ્ર',
+    })
+    return mapping
 
-    # Consonants
-    'क': 'ક', 'ख': 'ખ', 'ग': 'ગ', 'घ': 'ઘ', 'ङ': 'ઙ',
-    'च': 'ચ', 'छ': 'છ', 'ज': 'જ', 'झ': 'ઝ', 'ञ': 'ઞ',
-    'ट': 'ટ', 'ठ': 'ઠ', 'ड': 'ડ', 'ढ': 'ઢ', 'ण': 'ણ',
-    'त': 'ત', 'थ': 'થ', 'द': 'દ', 'ध': 'ધ', 'न': 'ન',
-    'प': 'પ', 'फ': 'ફ', 'ब': 'બ', 'भ': 'ભ', 'म': 'મ',
-    'य': 'ય', 'र': 'ર', 'ल': 'લ', 'व': 'વ', 'श': 'શ',
-    'ष': 'ષ', 'स': 'સ', 'ह': 'હ', 'ळ': 'ળ', 'क्ष': 'ક્ષ',
-    'त्र': 'ત્ર', 'ज्ञ': 'જ્ઞ',
 
-    # Numbers
-    '०': '૦', '१': '૧', '२': '૨', '३': '૩', '४': '૪',
-    '५': '૫', '६': '૬', '७': '૭', '८': '૮', '९': '૯',
+DEVANAGARI_TO_GUJARATI_MAP = _build_devanagari_to_gujarati_map()
+GUJARATI_TO_DEVANAGARI_MAP = {gujarati: devanagari
+                              for devanagari, gujarati in DEVANAGARI_TO_GUJARATI_MAP.items()}
 
-    # Symbols
-    '।': '।', '॥': '॥', 'ं': 'ં', 'ः': 'ઃ', 'ँ': 'ઁ',
-    'ॐ': 'ૐ', '।': '।', '।': '।', '।': '।', '।': '।'
-}
-
-# Create a translator object for Devanagari to Gujarati
+# Create translator objects for both directions
 devanagari_to_gujarati_translator = StringTranslator(DEVANAGARI_TO_GUJARATI_MAP)
+gujarati_to_devanagari_translator = StringTranslator(GUJARATI_TO_DEVANAGARI_MAP)
+
 
 def convert_devanagari_to_gujarati(text):
     """
     Converts Devanagari script text into Gujarati script.
+    Input is NFD-normalized first so precomposed nukta letters
+    (e.g. क़ U+0958) become base + nukta and map cleanly (ક઼).
     """
-    return devanagari_to_gujarati_translator.translate(text)
+    return devanagari_to_gujarati_translator.translate(unicodedata.normalize('NFD', text))
 
-# Optional: Simple Gujarati normalizer
-GUJARATI_NORMALIZATION_MAP = {
-    'ૅ': '',         # Remove Latin short e variant
-    'ૉ': 'ો',        # Normalize to o
-    'ૄ': 'ૃ',        # Normalize rare vocalic r variants
-    'ૡ': 'ૢ',        # Normalize rare vocalic l variants
-    'ઽ': 'હ',        # Replace aspirated h with regular ह
-    '૰': '',         # Rare number forms
-    '૱': '',         # Rare number forms
-    '૲': '',         # Rare number forms
-    '૳': '',         # Rare number forms
-    '૴': '',         # Rare number forms
-    '૵': '',         # Rare number forms
-    '૶': '',         # Rare number forms
-    '૷': '',         # Rare number forms
-    '૸': '',         # Rare number forms
-}
-gujarati_normalizer = StringTranslator(GUJARATI_NORMALIZATION_MAP)
+
+def convert_gujarati_to_devanagari(text):
+    """
+    Converts Gujarati script text into Devanagari script.
+    """
+    return gujarati_to_devanagari_translator.translate(unicodedata.normalize('NFD', text))
+
 
 def normalize_gujarati(text):
-    return gujarati_normalizer.translate(text)
+    """
+    Minimal Gujarati normalizer: canonical decomposition (NFD), which
+    splits precomposed nukta letters into base letter + nukta sign and
+    leaves every other character (including ૅ/ૉ, handled later by the
+    Devanagari preprocessor during Urdu conversion) unchanged.
+    """
+    return unicodedata.normalize('NFD', text)
+
 
 # Example usage:
 if __name__ == "__main__":
@@ -187,3 +210,4 @@ if __name__ == "__main__":
     gujarati_text = convert_devanagari_to_gujarati(sample_devanagari)
     print("Gujarati Output:", gujarati_text)
     print("Normalized Gujarati:", normalize_gujarati(gujarati_text))
+    print("Back to Devanagari:", convert_gujarati_to_devanagari(gujarati_text))

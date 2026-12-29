@@ -6,7 +6,7 @@ def convert_with_diacritics(text: str, from_script: str, to_script: str) -> str:
 
     Args:
         text (str): Text to be converted
-        from_script (str): Source Indic script (e.g., 'hi-IN', 'pa-IN', 'gu-IN')
+        from_script (str): Source Indic script (e.g., 'hi-IN', 'gu-IN')
         to_script (str): Target PersoArabic script (e.g., 'ur-PK')
 
     Returns:
@@ -17,13 +17,9 @@ def convert_with_diacritics(text: str, from_script: str, to_script: str) -> str:
         return aksharamukhi_xlit("Devanagari", "Shahmukhi", text,
                                  pre_options=["RemoveSchwaHindi", "AnuChandraEqDeva"])
 
-    if from_script == 'pa-IN' and to_script == 'pa-PK':
-        # Punjabi (Gurmukhi) → Shahmukhi
-        return aksharamukhi_xlit("Gurmukhi", "Shahmukhi", text,
-                                 pre_options=["SchwaFinalGurmukhi"])
-
     if from_script == 'gu-IN' and to_script == 'ur-PK':
-        # Gujarati → Urdu (Shahmukhi)
+        # Gujarati → Urdu (Shahmukhi). Gujarati uses the same character
+        # mapping as Hindi, so the same schwa-removal logic applies.
         return aksharamukhi_xlit("Gujarati", "Shahmukhi", text,
                                  pre_options=["RemoveSchwaGujarati", "AnuChandraEqDeva"])
 
